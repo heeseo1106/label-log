@@ -928,8 +928,20 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
       e.preventDefault();
       if (ri + 1 >= entry.rows.length) { entry.rows.push(blankRow()); renderGrid(); }
       focusCell(ri + 1, ci);
-    } else if (!isSelect && e.key === 'ArrowDown') { e.preventDefault(); if (ri + 1 < entry.rows.length) focusCell(ri + 1, ci); }
-    else if (!isSelect && e.key === 'ArrowUp') { e.preventDefault(); if (ri > 0) focusCell(ri - 1, ci); }
+    } else if (e.key === 'ArrowDown' && !e.altKey) { e.preventDefault(); if (ri + 1 < entry.rows.length) focusCell(ri + 1, ci); }
+    else if (e.key === 'ArrowUp' && !e.altKey) { e.preventDefault(); if (ri > 0) focusCell(ri - 1, ci); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      // 글자를 고치는 중(커서가 글자 중간)이면 커서만 움직이고, 칸 끝에 있거나 칸 전체가 선택된 상태면 옆 칸으로 옮겨요
+      const right = e.key === 'ArrowRight';
+      if (!isSelect) {
+        const t = e.target, len = t.value.length, s = t.selectionStart, en = t.selectionEnd;
+        const all = s === 0 && en === len;
+        if (!all && (right ? en !== len || s !== len : s !== 0 || en !== 0)) return;
+      }
+      e.preventDefault();
+      const next = ci + (right ? 1 : -1);
+      if (next >= 0 && next < GRID_COLS.length) focusCell(ri, next);
+    }
   }
   // 시트에서 여러 칸·여러 줄을 복사해 붙여넣으면 칸에 맞춰 나눠 넣어요
   function onGridPaste(e) {
