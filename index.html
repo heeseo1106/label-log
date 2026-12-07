@@ -965,7 +965,10 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
     let saved = 0; let failed = '';
     try {
       if (inserts.length) {
-        const { error } = await state.db.from('records').insert(inserts.map(({ d }) => ({ ...toRow(d), source: 'entry' })));
+        // 한 번에 여러 줄을 저장하면 저장 시각이 모두 같아져 순서가 섞여요.
+        // 그래서 입력한 줄 순서대로 저장 시각을 1ms씩 늘려서 넣어요.
+        const base = Date.now();
+        const { error } = await state.db.from('records').insert(inserts.map(({ d }, i) => ({ ...toRow(d), source: 'entry', created_at: new Date(base + i).toISOString() })));
         if (error) throw error;
         saved += inserts.length; inserts.forEach(({ r }) => { r.done = true; });
       }
