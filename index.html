@@ -233,6 +233,9 @@ td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 14px; }
 .filters .in { width: auto; min-width: 120px; min-height: 36px; padding: 6px 10px; }
 .filters .search { flex: 1 1 200px; }
+.filters .in.day { min-width: 140px; color: var(--ink); }
+.filters .in.day:not(.on) { color: var(--muted); }
+.filters .in.day.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .rowcount { font-size: 14px; margin: 0 0 10px; }
 .rowcount b { font-weight: 600; font-variant-numeric: tabular-nums; }
 th.no-col, td.no-col { width: 1%; color: var(--muted); padding-right: 4px; }
@@ -360,6 +363,7 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
       </div>
       <div class="filters">
         <select class="in" id="q-month" aria-label="월"></select>
+        <input class="in day" type="date" id="q-day" aria-label="날짜 선택" title="하루만 보기">
         <select class="in" id="q-type" aria-label="유형"></select>
         <select class="in" id="q-labeler" aria-label="라벨팀"></select>
         <input class="in search" id="q-text" type="search" placeholder="포토카드명이나 번호로 찾기" aria-label="포토카드명이나 번호로 찾기">
@@ -391,6 +395,7 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
   <section class="view" id="view-dashboard" role="tabpanel" aria-labelledby="tab-dashboard" hidden>
     <div class="filters dash-filters">
       <select class="in" id="d-month" aria-label="월"></select>
+      <input class="in day" type="date" id="d-day" aria-label="날짜 선택" title="하루만 보기">
       <select class="in" id="d-labeler" aria-label="라벨팀"></select>
       <select class="in" id="d-type" aria-label="유형"></select>
       <button class="iconbtn" id="d-clear" type="button" hidden title="필터 지우기" aria-label="필터 지우기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
@@ -499,7 +504,7 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
   const state = {
     db: null, canWrite: false, uid: null,
     records: [], loaded: false, lists: DEFAULT_LISTS,
-    f: { month: today().slice(0, 7), type: '', labeler: '', text: '' }, // 처음 열면 오늘이 속한 달을 보여줘요
+    f: { month: today().slice(0, 7), day: '', type: '', labeler: '', text: '' }, // 처음 열면 오늘이 속한 달을 보여줘요
     form: { type: '', action: '수정' }, editingId: null, saving: false,
   };
 
@@ -512,6 +517,7 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
   const inFilter = (r, opts = {}) => {
     const f = state.f;
     if (!opts.noMonth && f.month && ym(r) !== f.month) return false;
+    if (!opts.noMonth && f.day && r.date !== f.day) return false;   // 하루만 보기
     if (!opts.noType && f.type && r.type !== f.type) return false;
     if (f.labeler && (r.labeler || '미기재') !== f.labeler) return false;
     if (!opts.noText && f.text) {
@@ -520,6 +526,10 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
     }
     return true;
   };
+
+  // 지금 보고 있는 기간 이름: 하루를 고르면 '12월 7일', 아니면 '12월' 또는 '전체 기간'
+  const periodLabel = () => (state.f.day ? dayLabel(state.f.day) : state.f.month ? monthLabel(state.f.month) : '전체 기간');
+  const shiftDay = (d, n) => { const [y, m, dd] = d.split('-').map(Number); const t = new Date(y, m - 1, dd + n); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; };
 
   // ---------- 그리기 ----------
   function renderAll() {
@@ -533,6 +543,7 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
     mSel.replaceChildren(new Option('전체 기간', ''), ...ms.map((m) => new Option(monthLabel(m), m)));
     mSel.value = state.f.month;
     const dm = $('#d-month'); dm.replaceChildren(...[...mSel.options].map((o) => new Option(o.text, o.value))); dm.value = state.f.month;
+    ['#q-day', '#d-day'].forEach((s) => { const d = $(s); if (document.activeElement !== d) d.value = state.f.day; d.classList.toggle('on', !!state.f.day); });
     // 선택지는 '목록 관리'에 지금 등록된 유형·라벨팀만 보여줘요 (퇴사자 등 목록에서 뺀 이름은 숨겨요)
     const types = sortKo(new Set(state.lists.types.filter(Boolean)));
     if (state.f.type && !types.includes(state.f.type)) state.f.type = '';
@@ -546,8 +557,8 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
     lSel.value = state.f.labeler;
     const dl = $('#d-labeler'); dl.replaceChildren(...[...lSel.options].map((o) => new Option(o.text, o.value))); dl.value = state.f.labeler;
     const dt = $('#d-type'); dt.replaceChildren(...[...tSel.options].map((o) => new Option(o.text, o.value))); dt.value = state.f.type;
-    $('#d-clear').hidden = !(state.f.type || state.f.labeler);
-    $('#q-clear').hidden = !(state.f.type || state.f.labeler || state.f.text);
+    $('#d-clear').hidden = !(state.f.type || state.f.labeler || state.f.day);
+    $('#q-clear').hidden = !(state.f.type || state.f.labeler || state.f.text || state.f.day);
   }
 
   function renderSummary() {
@@ -555,7 +566,7 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
     const rows = state.records.filter((r) => inFilter(r, { noText: true }));
     const total = rows.reduce((a, r) => a + qty(r), 0);
     // 상세 내역 제목 옆 숫자: 지금 고른 조건의 건수 + 오늘 날짜로 적힌 건수
-    const parts = [state.f.month ? monthLabel(state.f.month) : '전체 기간', state.f.labeler, state.f.type].filter(Boolean);
+    const parts = [periodLabel(), state.f.labeler, state.f.type].filter(Boolean);
     $('#k-total-label').textContent = parts.join(' · ');
     $('#k-total').textContent = fmt(total);
     const t = today();
@@ -579,7 +590,7 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
     const data = [...g.values()].sort((a, b) => b.n - a.n);
     const sum = data.reduce((a, o) => a + o.n, 0); const buyAll = data.reduce((a, o) => a + o.buy, 0);
     sub.replaceChildren();
-    sub.append(`${state.f.month ? monthLabel(state.f.month) : '전체 기간'}${state.f.labeler ? ` · ${state.f.labeler} 님` : ''} `, el('b', null, `${fmt(sum)}건`),
+    sub.append(`${periodLabel()}${state.f.labeler ? ` · ${state.f.labeler} 님` : ''} `, el('b', null, `${fmt(sum)}건`),
       sum ? ` · 구매 ${fmt(buyAll)}건 (${(buyAll / sum * 100).toFixed(0)}%)` : '');
     if (!data.length) { box.append(el('div', 'empty', '이 조건에 해당하는 기록이 없어요.')); return; }
     const max = data[0].n;
@@ -616,20 +627,21 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
   function renderDashStats() {
     if (!$('#d-stats') || !state.loaded) return;
     const byLab = (r) => !state.f.labeler || (r.labeler || '미기재') === state.f.labeler;
-    const m = state.f.month;
-    const cur = state.records.filter((r) => byLab(r) && (!m || ym(r) === m));
-    const prev = m ? state.records.filter((r) => byLab(r) && ym(r) === prevMonth(m)) : [];
+    const m = state.f.month; const day = state.f.day;
+    const cur = state.records.filter((r) => byLab(r) && (day ? r.date === day : (!m || ym(r) === m)));
+    const prevKey = day ? shiftDay(day, -1) : m ? prevMonth(m) : '';
+    const prev = prevKey ? state.records.filter((r) => byLab(r) && (day ? r.date === prevKey : ym(r) === prevKey)) : [];
     const count = (rs) => { const g = new Map(); rs.forEach((r) => g.set(r.type || '미기재', (g.get(r.type || '미기재') || 0) + 1)); return g; };
     const cg = count(cur), pg = count(prev);
     const who = state.f.labeler ? `${state.f.labeler} 님 ` : '';
-    $('#s1-k').textContent = `${who}${m ? monthLabel(m) : '전체 기간'} 오류 건수`;
+    $('#s1-k').textContent = `${who}${periodLabel()} 오류 건수`;
     $('#s1-v').textContent = `${fmt(cur.length)}건`;
     const s1 = $('#s1-s'); s1.replaceChildren();
-    if (m && prev.length) {
+    if (prevKey && prev.length) {
       const diff = cur.length - prev.length;
-      s1.append(el('div', null, `${monthLabel(prevMonth(m))} ${fmt(prev.length)}건 대비`));
+      s1.append(el('div', null, `${day ? '전날' : monthLabel(prevKey)} ${fmt(prev.length)}건 대비`));
       s1.append(el('span', `delta ${diff > 0 ? 'up' : diff < 0 ? 'down' : 'same'}`, diff === 0 ? '변화 없음' : `${diff > 0 ? '▲' : '▼'} ${fmt(Math.abs(diff))}건`));
-    } else s1.textContent = m ? '지난달 기록이 없어요' : `${months().length}개월 누적`;
+    } else s1.textContent = day ? '전날 기록이 없어요' : m ? '지난달 기록이 없어요' : `${months().length}개월 누적`;
     const top = [...cg].sort((a, b) => b[1] - a[1])[0];
     $('#s2-v').replaceChildren(top ? typePill(top[0]) : '—');
     const s2 = $('#s2-s'); s2.replaceChildren();
@@ -697,7 +709,7 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
     document.querySelectorAll('th.no-col').forEach((e) => { e.hidden = !numbered; });
     const rc = $('#rowcount'); rc.hidden = !numbered; rc.replaceChildren();
     if (numbered) {
-      const period = state.f.month ? monthLabel(state.f.month) : '전체 기간';
+      const period = periodLabel();
       rc.append(`${state.f.labeler} 님의 ${period} 오류 `, el('b', null, `${fmt(rows.length)}건`));
     }
     if (!rows.length) { const tr = el('tr'); const td = el('td', 'empty', '이 조건에 해당하는 기록이 없어요.'); td.colSpan = 12; tr.append(td); tb.append(tr); return; }
@@ -810,7 +822,7 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
     if (!state.loaded) { const tr = el('tr'); const td = el('td', 'empty', '불러오는 중이에요.'); td.colSpan = 10; tr.append(td); tb.append(tr); return; }
     const rows = state.records.filter((r) => inFilter(r, { noText: true }))
       .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.createdAt || '').localeCompare(b.createdAt || '') || a.id.localeCompare(b.id));
-    const period = state.f.month ? monthLabel(state.f.month) : '전체 기간';
+    const period = periodLabel();
     const chip = el('span', 'cs');
     chip.append(el('em', null, [period, state.f.labeler, state.f.type].filter(Boolean).join(' · ')), el('b', null, fmt(rows.length)), '건');
     rc.append(chip);
@@ -982,6 +994,7 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
     const lastDate = [...inserts, ...updates].filter(({ r }) => r.done).map(({ d }) => d.date).sort().pop();
     entry.rows = entry.rows.filter((r) => !r.done);
     renderGrid();
+    if (lastDate && state.f.day && state.f.day !== lastDate) state.f.day = '';
     if (lastDate && state.f.month && state.f.month !== lastDate.slice(0, 7)) { state.f.month = lastDate.slice(0, 7); }
     renderAll();
     if (failed && !saved) msg(`저장하지 못했어요. ${failed}`, 'err');
@@ -1073,10 +1086,10 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
   window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
   const askedView = location.hash.slice(1);
   showView(askedView || 'dashboard');
-  $('#d-month').addEventListener('change', (e) => { state.f.month = e.target.value; renderAll(); });
+  $('#d-month').addEventListener('change', (e) => { state.f.month = e.target.value; state.f.day = ''; renderAll(); });
   $('#d-labeler').addEventListener('change', (e) => { state.f.labeler = e.target.value; renderAll(); });
   $('#d-type').addEventListener('change', (e) => { state.f.type = e.target.value; renderAll(); });
-  $('#d-clear').addEventListener('click', () => { state.f.type = ''; state.f.labeler = ''; renderAll(); });
+  $('#d-clear').addEventListener('click', () => { state.f.type = ''; state.f.labeler = ''; state.f.day = ''; renderAll(); });
 
   // ---------- 이벤트 ----------
   let toastTimer = null;
@@ -1115,11 +1128,23 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
   $('#save').addEventListener('click', saveGrid);
   $('#add-rows').addEventListener('click', () => { for (let i = 0; i < 5; i++) entry.rows.push(blankRow()); renderGrid(); });
   $('#clear-rows').addEventListener('click', () => { entry.rows = Array.from({ length: BASE_ROWS }, blankRow); renderGrid(); renderRows(); msg(''); });
-  $('#q-month').addEventListener('change', (e) => { state.f.month = e.target.value; renderAll(); });
+  $('#q-month').addEventListener('change', (e) => { state.f.month = e.target.value; state.f.day = ''; renderAll(); });
+  // 하루만 보기: 날짜를 끝까지 다 고른 경우에만 적용해요 (연도를 타이핑하는 도중에는 기다려요)
+  ['#q-day', '#d-day'].forEach((s) => {
+    const inp = $(s);
+    inp.addEventListener('change', () => {
+      const v = inp.value;
+      if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+      if (v && Number(v.slice(0, 4)) < 2000) return;
+      state.f.day = v; if (v) state.f.month = v.slice(0, 7);
+      renderAll();
+    });
+    inp.addEventListener('blur', () => { inp.value = state.f.day; });
+  });
   $('#q-type').addEventListener('change', (e) => { state.f.type = e.target.value; renderAll(); });
   $('#q-labeler').addEventListener('change', (e) => { state.f.labeler = e.target.value; renderAll(); });
   let tmr; $('#q-text').addEventListener('input', (e) => { clearTimeout(tmr); tmr = setTimeout(() => { state.f.text = e.target.value.trim(); renderFilters(); renderRows(); }, 200); });
-  $('#q-clear').addEventListener('click', () => { state.f.type = ''; state.f.labeler = ''; state.f.text = ''; $('#q-text').value = ''; renderAll(); });
+  $('#q-clear').addEventListener('click', () => { state.f.type = ''; state.f.labeler = ''; state.f.text = ''; state.f.day = ''; $('#q-text').value = ''; renderAll(); });
   $('#m-labeler-add').addEventListener('click', () => addTo('labelers', '#m-labeler-in'));
   $('#m-type-add').addEventListener('click', () => addTo('types', '#m-type-in'));
   $('#m-labeler-in').addEventListener('keydown', (e) => { if (e.key === 'Enter') addTo('labelers', '#m-labeler-in'); });
@@ -1131,7 +1156,7 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
     const csv = '\ufeff' + [cols.map((c) => c[1]).join(','), ...rows.map((r) => cols.map(([k]) => esc(r[k])).join(','))].join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    a.download = `라벨오류_${state.f.month || '전체'}.csv`; document.body.append(a); a.click(); a.remove();
+    a.download = `라벨오류_${state.f.day || state.f.month || '전체'}.csv`; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
 
