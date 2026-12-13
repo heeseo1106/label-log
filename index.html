@@ -263,6 +263,38 @@ table th.memo, table td.memo { min-width: 104px; }
 .rowbtn.edit { color: var(--ink); background: var(--field); border-color: var(--line); }
 .rowbtn.edit:hover { border-color: var(--muted); }
 .rowbtn.del { color: var(--bad); }
+.sheet-foot { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.sheet-foot[hidden] { display: none; }
+.sheet-foot .hint { margin: 0; }
+/* 새 기록 줄: 기록 목록과 구분되는 깔끔한 입력 줄 */
+tr.newhead td { padding: 14px 8px 6px !important; border-bottom: 0; background: var(--surface); }
+.newhead-in { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.newhead-in b { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font-size: 13px; font-weight: 700; }
+.newhead-in b::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.newhead-in .line { flex: 1; height: 1px; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--accent) 40%, transparent) 0 6px, transparent 6px 11px); }
+tr.newrow td { background: var(--surface); border-bottom: 0 !important; }
+tr.newrow.warn td { background: color-mix(in srgb, var(--edit) 8%, var(--surface)); }
+tr.newrow.err td { background: color-mix(in srgb, var(--bad) 6%, var(--surface)); }
+.tablebox td.nr { padding: 4px 3px !important; }
+.tablebox td.nr input, .tablebox td.nr select { width: 100%; min-width: 0; height: 34px; font: inherit; font-size: 13px; color: var(--ink); padding: 0 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--field); font-variant-numeric: tabular-nums; transition: border-color .12s, background .12s; }
+.tablebox td.nr select { appearance: none; -webkit-appearance: none; padding-right: 24px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238A919C' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 9px center; }
+.tablebox td.nr select.empty { color: var(--muted); }
+.tablebox td.nr input:hover, .tablebox td.nr select:hover { border-color: color-mix(in srgb, var(--muted) 45%, var(--line)); background-color: var(--surface); }
+.tablebox td.nr input:focus, .tablebox td.nr select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); background-color: var(--surface); }
+.tablebox td.nr input::placeholder { color: var(--muted); opacity: .7; }
+.tablebox td.nr.sel-type select { min-width: 128px; }
+.tablebox td.nr input[aria-label$='날짜'] { padding: 0 6px; min-width: 92px; } .tablebox td.nr.sel-labeler select { min-width: 84px; } .tablebox td.nr.sel-action select { min-width: 68px; }
+.tablebox td.nr.bad input, .tablebox td.nr.bad select { border-color: var(--bad); background-color: color-mix(in srgb, var(--bad) 5%, var(--surface)); }
+.tablebox td.nr-act { white-space: nowrap; padding-left: 6px !important; }
+.nr-state { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+.nr-state.err { color: var(--bad); white-space: normal; }
+.nr-state.warn { color: color-mix(in srgb, var(--edit) 55%, var(--ink)); white-space: normal; }
+.nr-x { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 2px 6px; opacity: 0; }
+tr.newrow:hover .nr-x, tr.newrow:focus-within .nr-x { opacity: 1; }
+.nr-x:hover { color: var(--bad); }
+tr.newrow.last td { padding-bottom: 10px !important; }
 .rowbtn.save { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); font-weight: 600; }
 .rowbtn.save:disabled { opacity: .6; }
 tr.inline-row td { background: color-mix(in srgb, var(--edit) 12%, transparent); }
@@ -327,35 +359,10 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
       <div class="msg" id="l-msg" role="status" aria-live="polite"></div>
     </section>
     <div id="record-body" hidden>
-    <section class="panel entry" id="entry" aria-labelledby="entry-title">
-      <div class="entry-head">
-        <div>
-          <h2 id="entry-title">새 기록</h2>
-          <p class="hint" id="entry-hint">시트처럼 한 줄에 하나씩 적고 저장하세요. 날짜를 비우면 윗줄 날짜를 따라가고, 시트에서 여러 줄을 복사해 붙여넣어도 돼요.</p>
-        </div>
-        <div class="actions" id="entry-actions">
-          <button class="iconbtn lg" id="add-rows" type="button" title="줄 추가 (5줄)" aria-label="줄 추가"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-          <button class="iconbtn lg" id="clear-rows" type="button" title="입력 비우기" aria-label="입력 비우기"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
-          <button class="btn" id="save" type="button">저장</button>
-        </div>
-      </div>
-      <div id="readonly" class="readonly-note" hidden>데이터베이스에 연결되지 않아 지금은 기록할 수 없어요.</div>
-      <div id="form" class="gridbox">
-        <table class="grid" aria-label="새 기록 입력">
-          <thead><tr>
-            <th class="g-no">#</th><th class="g-date">날짜</th><th class="g-id">컬렉션</th><th class="g-inb">입고번호</th><th class="g-code">수정 전</th><th class="g-code">수정 후</th>
-            <th class="g-wide">포토카드명 <span class="req-dot">*</span></th><th class="g-type">유형 <span class="req-dot">*</span></th><th class="g-lab">라벨팀 <span class="req-dot">*</span></th>
-            <th class="g-memo">메모</th><th class="g-act">처리 <span class="req-dot">*</span></th><th class="g-x"><span class="sr-only">줄 지우기</span></th>
-          </tr></thead>
-          <tbody id="grid-body"></tbody>
-        </table>
-      </div>
-      <div class="msg" id="msg" role="status" aria-live="polite"></div>
-    </section>
 
     <section class="panel records" id="records" aria-labelledby="rec-title">
       <div class="rec-head">
-        <h2 id="rec-title">상세 내역</h2>
+        <h2 id="rec-title">라벨 오류 기록</h2>
         <div class="rec-stats">
           <span class="cs"><em id="k-total-label">이번 달</em><b id="k-total">—</b>건</span>
           <span class="cs today"><em id="k-today-label">오늘</em><b id="k-today">—</b>건</span>
@@ -373,10 +380,15 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
       <p class="rowcount" id="rowcount" hidden></p>
       <div class="tablebox">
         <table aria-label="수정 상세 내역">
-          <thead><tr><th class="no-col num" hidden>번호</th><th>날짜</th><th>컬렉션</th><th>입고번호</th><th>수정 전</th><th>수정 후</th><th>포토카드명</th><th>유형</th><th>처리</th><th>라벨팀</th><th class="memo">메모</th><th class="edit-col">관리</th></tr></thead>
+          <thead><tr><th class="no-col num" hidden>번호</th><th>날짜</th><th>컬렉션</th><th>입고번호</th><th>수정 전</th><th>수정 후</th><th>포토카드명</th><th>유형</th><th>라벨팀</th><th>처리</th><th class="memo">메모</th><th class="edit-col">관리</th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
+      <div class="sheet-foot" id="sheet-foot" hidden>
+        <button class="iconbtn" id="add-rows" type="button" title="빈 줄 5개 추가" aria-label="빈 줄 추가"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <span class="hint">줄 더 추가하기</span>
+      </div>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
     </section>
 
   <details class="panel listmgr" id="listmgr">
@@ -445,7 +457,7 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
       </div>
       <div class="tablebox">
         <table aria-label="대시보드 상세 내역">
-          <thead><tr><th>날짜</th><th>컬렉션</th><th>입고번호</th><th>수정 전</th><th>수정 후</th><th>포토카드명</th><th>유형</th><th>처리</th><th>라벨팀</th><th class="memo">메모</th></tr></thead>
+          <thead><tr><th>날짜</th><th>컬렉션</th><th>입고번호</th><th>수정 전</th><th>수정 후</th><th>포토카드명</th><th>유형</th><th>라벨팀</th><th>처리</th><th class="memo">메모</th></tr></thead>
           <tbody id="d-rows"></tbody>
         </table>
       </div>
@@ -699,7 +711,7 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
 
   let confirmId = null;
   function renderRows() {
-    const tb = $('#rows'); tb.replaceChildren();
+    const tb = $('#rows'); sheet.rendering = true; tb.replaceChildren(); sheet.rendering = false;
     document.querySelectorAll('.edit-col').forEach((e) => { e.hidden = !state.canWrite; });
     if (!state.loaded) { const tr = el('tr'); const td = el('td', 'empty', '불러오는 중이에요.'); td.colSpan = 12; tr.append(td); tb.append(tr); return; }
     const rows = state.records.filter((r) => inFilter(r))
@@ -712,7 +724,7 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
       const period = periodLabel();
       rc.append(`${state.f.labeler} 님의 ${period} 오류 `, el('b', null, `${fmt(rows.length)}건`));
     }
-    if (!rows.length) { const tr = el('tr'); const td = el('td', 'empty', '이 조건에 해당하는 기록이 없어요.'); td.colSpan = 12; tr.append(td); tb.append(tr); return; }
+    if (!rows.length) { const tr = el('tr'); const td = el('td', 'empty', '이 조건에 해당하는 기록이 없어요.'); td.colSpan = 12; tr.append(td); tb.append(tr); }
     rows.forEach((r, i) => {
       if (inline.id === r.id) { tb.append(renderInlineRow(r, numbered ? i + 1 : 0)); return; }
       const tr = el('tr'); if (r.id === state.flashId) tr.classList.add('flash');
@@ -721,8 +733,8 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
       tr.append(codeCell(r.before), codeCell(r.after));
       tr.append(el('td', null, r.product || ''));
       const tt = el('td'); tt.append(typePill(r.type || '미기재')); tr.append(tt);
-      const ta = el('td'); ta.append(actPill(r.action || '미기재')); tr.append(ta);
       const tl = el('td', null, r.labeler && r.labeler !== '미기재' ? r.labeler : '—'); if (!r.labeler || r.labeler === '미기재') tl.style.color = 'var(--muted)'; tr.append(tl);
+      const ta = el('td'); ta.append(actPill(r.action || '미기재')); tr.append(ta);
       tr.append(el('td', 'memo', r.memo || ''));
       const te = el('td'); te.hidden = !state.canWrite; te.style.whiteSpace = 'nowrap';
       if (state.canWrite) {
@@ -734,10 +746,179 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
       tr.append(te);
       tb.append(tr);
     });
+    if (state.canWrite) renderSheetRows(tb, numbered);
     state.flashId = null;
+    if (sheet.focus) {   // 실시간 새로고침으로 표가 다시 그려져도 입력하던 칸으로 커서를 돌려놔요
+      const f = tb.querySelector(`[data-nk="${sheet.focus}"]`);
+      if (f && document.activeElement !== f) { f.focus({ preventScroll: true }); if (f.setSelectionRange && f.value) { const n = f.value.length; f.setSelectionRange(n, n); } }
+    }
     if (inline.id && inline.focus) {   // 실시간 새로고침으로 표가 다시 그려져도 고치던 칸에 커서를 돌려놔요
       const f = tb.querySelector(`[data-ik="${inline.focus}"]`); if (f && document.activeElement !== f) { f.focus(); if (f.setSelectionRange && f.value) { const n = f.value.length; f.setSelectionRange(n, n); } }
     }
+  }
+
+  // ---------- 표 맨 아래 빈 줄에 바로 기록 (시트처럼) ----------
+  const TABLE_COLS = ['date', 'collection', 'inbound', 'before', 'after', 'product', 'type', 'labeler', 'action', 'memo'];      // 표에 보이는 칸 순서
+  const SHEET_ORDER = ['date', 'collection', 'inbound', 'before', 'after', 'product', 'type', 'labeler', 'memo', 'action'];     // 구글 시트 칸 순서 (붙여넣기용)
+  const COL_NAME = { date: '날짜', collection: '컬렉션', inbound: '입고번호', before: '수정 전', after: '수정 후', product: '포토카드명', type: '유형', labeler: '라벨팀', action: '처리', memo: '메모' };
+  let rowSeq = 0;
+  const newRow = () => ({ key: `n${++rowSeq}`, date: '', collection: '', inbound: '', before: '', after: '', product: '', type: '', labeler: '', action: '', memo: '', state: '', note: '', bad: [] });
+  const sheet = { rows: [], focus: '', scrolled: false, rendering: false };
+  const hasContent = (r) => TABLE_COLS.some((k) => k !== 'date' && String(r[k] || '').trim());
+  function ensureSheetRows() {
+    let blank = 0; for (let i = sheet.rows.length - 1; i >= 0 && !hasContent(sheet.rows[i]); i--) blank++;
+    for (; blank < 1; blank++) sheet.rows.push(newRow());   // 빈 줄은 1개만, 적기 시작하면 아래에 새 빈 줄이 생겨요
+  }
+  // 날짜를 비운 줄은 윗줄 날짜를 따라가요. 맨 윗줄은 하루 보기 중이면 그 날짜, 아니면 오늘.
+  function sheetDates() {
+    let cur = state.f.day || today(); const y = today().slice(0, 4);
+    return sheet.rows.map((r) => { const d = normDate(r.date, y); if (d) cur = d; return d === null ? null : cur; });
+  }
+  function renderSheetRows(tb, numbered) {
+    ensureSheetRows();
+    const dates = sheetDates();
+    const head = el('tr', 'newhead'); const htd = el('td'); htd.colSpan = TABLE_COLS.length + 1 + (numbered ? 1 : 0);
+    const hin = el('div', 'newhead-in'); hin.append(el('b', null, '새 기록'), el('span', null, '빈 줄에 적고 다음 줄로 넘어가면 자동 저장돼요'), el('span', 'line'));
+    htd.append(hin); head.append(htd); tb.append(head);
+    // 마지막 빈 줄에 뭔가 적으면 그 아래에 새 빈 줄을 하나 더 만들어요 (한글 입력이 끊기지 않게 칸을 벗어난 뒤에)
+    const grow = (r) => setTimeout(() => { if (hasContent(r) && sheet.rows[sheet.rows.length - 1] === r) { sheet.rows.push(newRow()); renderRows(); } }, 0);
+    sheet.rows.forEach((r, i) => {
+      const tr = el('tr', 'newrow' + (r.state === 'warn' ? ' warn' : r.state === 'err' ? ' err' : '') + (i === sheet.rows.length - 1 ? ' last' : ''));
+      if (numbered) tr.append(el('td', 'num no-col', '+'));
+      TABLE_COLS.forEach((k, ci) => {
+        const td = el('td', 'nr' + (SELECT_COLS[k] ? ' sel-' + k : '') + (r.bad.includes(k) ? ' bad' : ''));
+        let f;
+        if (SELECT_COLS[k]) {
+          f = document.createElement('select'); f.replaceChildren(...optionsFor(k, r[k])); f.value = r[k];
+          f.options[0].textContent = COL_NAME[k];          // 비어 있을 땐 칸 이름을 흐리게 보여줘요
+          f.classList.toggle('empty', !r[k]);
+          f.addEventListener('change', () => { r[k] = f.value; f.classList.toggle('empty', !f.value); grow(r); });
+        } else {
+          f = document.createElement('input'); f.value = r[k]; f.autocomplete = 'off'; f.size = k === 'product' ? 18 : 6;
+          f.placeholder = k === 'date' ? (dates[i] || '') : COL_NAME[k];
+          if (k === 'collection' || k === 'inbound') f.inputMode = 'numeric';
+          f.addEventListener('input', () => { r[k] = f.value; if (k === 'date') refreshSheetDates(tb); });
+          f.addEventListener('change', () => grow(r));
+          f.addEventListener('paste', onSheetPaste);
+        }
+        f.dataset.nk = `${r.key}:${k}`; f.dataset.si = i; f.dataset.sc = ci;
+        f.setAttribute('aria-label', `새 기록 ${i + 1}줄 ${COL_NAME[k]}`);
+        f.addEventListener('focus', () => { sheet.focus = f.dataset.nk; });
+        f.addEventListener('keydown', onSheetKey);
+        td.append(f); tr.append(td);
+      });
+      const act = el('td', 'nr-act');
+      if (r.note) act.append(el('div', 'nr-state ' + (r.state || ''), r.note));
+      if (hasContent(r)) {
+        const x = el('button', 'nr-x', '✕'); x.type = 'button'; x.title = '이 줄 비우기'; x.setAttribute('aria-label', '이 줄 비우기');
+        x.addEventListener('click', () => { sheet.rows = sheet.rows.filter((q) => q !== r); sheet.focus = ''; renderRows(); });
+        act.append(x);
+      }
+      tr.append(act);
+      // 이 줄에서 다른 곳으로 커서가 나가면 자동 저장
+      tr.addEventListener('focusout', (e) => {
+        if (sheet.rendering || !tr.isConnected) return;
+        if (e.relatedTarget && tr.contains(e.relatedTarget)) return;
+        if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest('tr.newrow')) sheet.focus = '';
+        setTimeout(() => saveSheetRows([r]), 0);
+      });
+      tb.append(tr);
+    });
+    if (!sheet.scrolled && state.loaded) { sheet.scrolled = true; const box = tb.closest('.tablebox'); if (box) box.scrollTop = box.scrollHeight; }
+  }
+  function refreshSheetDates(tb) {
+    const dates = sheetDates();
+    sheet.rows.forEach((r, i) => { const f = tb.querySelector(`[data-nk="${r.key}:date"]`); if (f) f.placeholder = dates[i] || ''; });
+  }
+  function focusSheet(i, ci) {
+    const r = sheet.rows[i]; if (!r) return;
+    const t = document.querySelector(`#rows [data-nk="${r.key}:${TABLE_COLS[ci]}"]`);
+    if (t) { t.focus(); if (t.select) t.select(); }
+  }
+  // 방향키·Enter로 칸 이동 (기록칸과 같은 방식)
+  function onSheetKey(e) {
+    const i = +e.target.dataset.si, ci = +e.target.dataset.sc;
+    const isSelect = e.target.tagName === 'SELECT';
+    if (e.key === 'Enter' && !e.isComposing) {
+      e.preventDefault();
+      if (i + 1 >= sheet.rows.length) { sheet.rows.push(newRow()); sheet.focus = ''; renderRows(); }
+      focusSheet(i + 1, ci);
+    } else if (e.key === 'ArrowDown' && !e.altKey) { e.preventDefault(); if (i + 1 >= sheet.rows.length && hasContent(sheet.rows[i])) { sheet.rows.push(newRow()); sheet.focus = ''; renderRows(); } focusSheet(i + 1, ci); }
+    else if (e.key === 'ArrowUp' && !e.altKey) { e.preventDefault(); focusSheet(i - 1, ci); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      const right = e.key === 'ArrowRight';
+      if (!isSelect) {
+        const t = e.target, len = t.value.length, s = t.selectionStart, en = t.selectionEnd;
+        const all = s === 0 && en === len;
+        if (!all && (right ? en !== len || s !== len : s !== 0 || en !== 0)) return;
+      }
+      e.preventDefault();
+      const next = ci + (right ? 1 : -1);
+      if (next >= 0 && next < TABLE_COLS.length) focusSheet(i, next);
+    }
+  }
+  // 구글 시트에서 여러 줄을 복사해 붙여넣으면 칸에 맞춰 채우고 바로 저장해요
+  function onSheetPaste(e) {
+    const text = (e.clipboardData || window.clipboardData).getData('text');
+    if (!/[\t\n]/.test(text.replace(/\n+$/, ''))) return;
+    e.preventDefault();
+    const start = +e.target.dataset.si;
+    const startCol = SHEET_ORDER.indexOf(TABLE_COLS[+e.target.dataset.sc]);
+    const lines = text.replace(/\r/g, '').replace(/\n+$/, '').split('\n');
+    lines.forEach((line, li) => {
+      while (sheet.rows.length <= start + li) sheet.rows.push(newRow());
+      const row = sheet.rows[start + li];
+      line.split('\t').forEach((v, j) => { const k = SHEET_ORDER[startCol + j]; if (k) row[k] = cleanCell(k, v); });
+    });
+    sheet.focus = '';
+    const targets = sheet.rows.slice(start, start + lines.length);
+    renderRows();
+    saveSheetRows(targets);
+  }
+  function checkSheetRow(r, date, seen) {
+    const bad = []; const miss = [];
+    if (date === null) { miss.push('날짜'); bad.push('date'); }
+    if (!String(r.product).trim()) { miss.push('포토카드명'); bad.push('product'); }
+    if (!r.type) { miss.push('유형'); bad.push('type'); }
+    if (!r.labeler) { miss.push('라벨팀'); bad.push('labeler'); }
+    if (!r.action) { miss.push('처리'); bad.push('action'); }
+    if (miss.length) return { state: 'warn', note: `${miss.join('·')} 입력 필요`, bad };
+    const col = cleanCell('collection', r.collection);
+    if (col && (state.records.some((x) => String(x.collection) === col) || seen.has(col))) return { state: 'err', note: `컬렉션 ${col} 이미 있음`, bad: ['collection'] };
+    return null;
+  }
+  async function saveSheetRows(list) {
+    if (!state.db || !state.canWrite) return;
+    const dates = sheetDates(); const seen = new Set(); const ok = [];
+    list.forEach((r) => {
+      if (!sheet.rows.includes(r) || !hasContent(r) || r.state === 'saving') return;
+      const prob = checkSheetRow(r, dates[sheet.rows.indexOf(r)], seen);
+      if (prob) { Object.assign(r, prob); return; }
+      r.state = 'saving'; r.note = '저장 중…'; r.bad = [];
+      const d = {}; TABLE_COLS.forEach((k) => { d[k] = cleanCell(k, r[k]); }); d.date = dates[sheet.rows.indexOf(r)]; d.qty = 1;
+      if (d.collection) seen.add(d.collection);
+      ok.push({ r, d });
+    });
+    renderRows();
+    if (!ok.length) return;
+    const base = Date.now();   // 적은 순서대로 저장 시각을 1ms씩 늘려서, 표에도 적은 순서대로 보이게 해요
+    const { data, error } = await state.db.from('records')
+      .insert(ok.map(({ d }, i) => ({ ...toRow(d), source: 'entry', created_at: new Date(base + i).toISOString() }))).select('*');
+    if (error) {
+      logErr('저장', error);
+      ok.forEach(({ r }) => { r.state = 'err'; r.note = `저장 실패: ${errText(error)}`; });
+      renderRows(); return;
+    }
+    const saved = (data || []).map(fromRow);
+    saved.forEach((row) => { if (!state.records.some((x) => x.id === row.id)) state.records.push(row); });
+    sheet.rows = sheet.rows.filter((r) => !ok.some((o) => o.r === r));
+    const last = ok.map(({ d }) => d.date).sort().pop();
+    if (last && state.f.day && state.f.day !== last) state.f.day = '';
+    if (last && state.f.month && state.f.month !== last.slice(0, 7)) state.f.month = last.slice(0, 7);
+    if (saved.length) state.flashId = saved[saved.length - 1].id;
+    renderAll();
+    const hidden = saved.filter((x) => !inFilter(x)).length;
+    toast(`${fmt(ok.length)}건을 저장했어요.${hidden ? ` (${hidden}건은 지금 필터에 안 보여요)` : ''}`);
   }
 
   // ---------- 상세 내역에서 바로 수정 ----------
@@ -775,7 +956,7 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
       td.append(s); return td;
     };
     tr.append(input('date'), input('collection'), input('inbound'), input('before'), input('after'), input('product', 'wide'));
-    tr.append(select('type'), select('action'), select('labeler'), input('memo', 'memo'));
+    tr.append(select('type'), select('labeler'), select('action'), input('memo', 'memo'));
     const te = el('td', 'ie-act');
     const sb = el('button', 'rowbtn save', inline.saving ? '저장 중' : '저장'); sb.type = 'button'; sb.disabled = inline.saving; sb.addEventListener('click', saveInline);
     const cb = el('button', 'rowbtn edit', '취소'); cb.type = 'button'; cb.addEventListener('click', cancelInline);
@@ -832,8 +1013,8 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
       // 대시보드는 조회용이라 클릭 복사 없이 글자만 보여줘요
       tr.append(...['date', 'collection', 'inbound', 'before', 'after'].map((k) => el('td', 'code', r[k] || '')), el('td', null, r.product || ''));
       const tt = el('td'); tt.append(typePill(r.type || '미기재')); tr.append(tt);
-      const ta = el('td'); ta.append(actPill(r.action || '미기재')); tr.append(ta);
       const tl = el('td', null, r.labeler || '—'); if (!r.labeler) tl.style.color = 'var(--muted)'; tr.append(tl);
+      const ta = el('td'); ta.append(actPill(r.action || '미기재')); tr.append(ta);
       tr.append(el('td', 'memo', r.memo || ''));
       tb.append(tr);
     });
@@ -1137,9 +1318,10 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
     const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
   };
   ['#rows'].forEach((s) => { $(s).addEventListener('click', onCopyClick); $(s).addEventListener('dblclick', onNumDblClick); });
-  $('#save').addEventListener('click', saveGrid);
-  $('#add-rows').addEventListener('click', () => { for (let i = 0; i < 5; i++) entry.rows.push(blankRow()); renderGrid(); });
-  $('#clear-rows').addEventListener('click', () => { entry.rows = Array.from({ length: BASE_ROWS }, blankRow); renderGrid(); renderRows(); msg(''); });
+  $('#add-rows').addEventListener('click', () => {
+    for (let i = 0; i < 5; i++) sheet.rows.push(newRow());
+    renderRows(); const box = $('#records .tablebox'); box.scrollTop = box.scrollHeight;
+  });
   $('#q-month').addEventListener('change', (e) => { state.f.month = e.target.value; state.f.day = ''; renderAll(); });
   // 하루만 보기: 날짜를 끝까지 다 고른 경우에만 적용해요 (연도를 타이핑하는 도중에는 기다려요)
   ['#q-day', '#d-day'].forEach((s) => {
@@ -1173,8 +1355,7 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
   });
 
   function applyWrite() {
-    $('#form').hidden = !state.canWrite; $('#readonly').hidden = state.canWrite;
-    $('#entry-hint').hidden = !state.canWrite; $('#entry-actions').hidden = !state.canWrite;
+    $('#sheet-foot').hidden = !state.canWrite;
     renderFormLists(); renderRows();
   }
 
