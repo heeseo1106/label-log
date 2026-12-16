@@ -272,29 +272,34 @@ tr.newhead td { padding: 14px 8px 6px !important; border-bottom: 0; background: 
 .newhead-in b { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font-size: 13px; font-weight: 700; }
 .newhead-in b::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 .newhead-in .line { flex: 1; height: 1px; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--accent) 40%, transparent) 0 6px, transparent 6px 11px); }
-tr.newrow td { background: var(--surface); border-bottom: 0 !important; }
-tr.newrow.warn td { background: color-mix(in srgb, var(--edit) 8%, var(--surface)); }
+/* 새 기록 줄: 구글 시트처럼 칸이 이어진 격자 */
+tr.newrow td { background: var(--surface); }
+tr.newrow.warn td { background: color-mix(in srgb, var(--edit) 9%, var(--surface)); }
 tr.newrow.err td { background: color-mix(in srgb, var(--bad) 6%, var(--surface)); }
-.tablebox td.nr { padding: 4px 3px !important; }
-.tablebox td.nr input, .tablebox td.nr select { width: 100%; min-width: 0; height: 34px; font: inherit; font-size: 13px; color: var(--ink); padding: 0 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--field); font-variant-numeric: tabular-nums; transition: border-color .12s, background .12s; }
-.tablebox td.nr select { appearance: none; -webkit-appearance: none; padding-right: 24px; cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238A919C' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 9px center; }
-.tablebox td.nr select.empty { color: var(--muted); }
-.tablebox td.nr input:hover, .tablebox td.nr select:hover { border-color: color-mix(in srgb, var(--muted) 45%, var(--line)); background-color: var(--surface); }
-.tablebox td.nr input:focus, .tablebox td.nr select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); background-color: var(--surface); }
-.tablebox td.nr input::placeholder { color: var(--muted); opacity: .7; }
-.tablebox td.nr.sel-type select { min-width: 128px; }
-.tablebox td.nr input[aria-label$='날짜'] { padding: 0 6px; min-width: 92px; } .tablebox td.nr.sel-labeler select { min-width: 84px; } .tablebox td.nr.sel-action select { min-width: 68px; }
-.tablebox td.nr.bad input, .tablebox td.nr.bad select { border-color: var(--bad); background-color: color-mix(in srgb, var(--bad) 5%, var(--surface)); }
-.tablebox td.nr-act { white-space: nowrap; padding-left: 6px !important; }
+tr.newhead + tr.newrow td.nr { border-top: 1px solid var(--line); }
+.tablebox td.nr { padding: 0 !important; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); }
+.tablebox tr.newrow td.nr:first-of-type, .tablebox tr.newrow td.num + td.nr { border-left: 1px solid var(--line); }
+.tablebox td.nr input, .tablebox td.nr select { display: block; width: 100%; min-width: 0; height: 36px; font: inherit; font-size: 13.5px; color: var(--ink); padding: 0 8px; border: 0; border-radius: 0; background: transparent; font-variant-numeric: tabular-nums; }
+.tablebox td.nr select { appearance: none; -webkit-appearance: none; padding-right: 20px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='5' viewBox='0 0 9 5'%3E%3Cpath d='M1 1l3.5 3L8 1' fill='none' stroke='%23A3A9B2' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 7px center; }
+.tablebox td.nr select.empty { color: transparent; }
+.tablebox td.nr select.empty option { color: var(--ink); }
+.tablebox td.nr input:focus, .tablebox td.nr select:focus { outline: none; box-shadow: inset 0 0 0 2px var(--accent); background-color: color-mix(in srgb, var(--accent) 4%, var(--surface)); }
+.tablebox td.nr input::placeholder { color: var(--muted); opacity: .55; }
+.tablebox td.nr input:not([aria-label$='날짜'])::placeholder { opacity: 0; }
+.tablebox td.nr.sel-type select { min-width: 124px; } .tablebox td.nr.sel-labeler select { min-width: 80px; } .tablebox td.nr.sel-action select { min-width: 64px; }
+.tablebox td.nr input[aria-label$='날짜'] { padding: 0 6px; min-width: 92px; }
+.tablebox td.nr.bad input, .tablebox td.nr.bad select { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--bad) 70%, transparent); }
+.tablebox td.nr-act { white-space: nowrap; padding: 0 0 0 8px !important; border-bottom: 0 !important; background: var(--surface) !important; }
 .nr-state { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
 .nr-state.err { color: var(--bad); white-space: normal; }
 .nr-state.warn { color: color-mix(in srgb, var(--edit) 55%, var(--ink)); white-space: normal; }
 .nr-x { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 2px 6px; opacity: 0; }
 tr.newrow:hover .nr-x, tr.newrow:focus-within .nr-x { opacity: 1; }
 .nr-x:hover { color: var(--bad); }
-tr.newrow.last td { padding-bottom: 10px !important; }
+.rowbtn.dup { color: var(--ink); }
+.rowbtn.dup:hover { background: var(--field); border-color: var(--line); }
 .rowbtn.save { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); font-weight: 600; }
 .rowbtn.save:disabled { opacity: .6; }
 tr.inline-row td { background: color-mix(in srgb, var(--edit) 12%, transparent); }
@@ -739,9 +744,11 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
       const te = el('td'); te.hidden = !state.canWrite; te.style.whiteSpace = 'nowrap';
       if (state.canWrite) {
         const eb = el('button', 'rowbtn edit', '수정'); eb.type = 'button'; eb.addEventListener('click', () => startInline(r));
+        const cb = el('button', 'rowbtn dup', '복제'); cb.type = 'button'; cb.title = '이 기록을 새 기록 줄에 그대로 복사 (컬렉션만 비워요)';
+        cb.addEventListener('click', () => duplicateRecord(r));
         const db = el('button', 'rowbtn del', '삭제'); db.type = 'button';
         db.addEventListener('click', () => { db.disabled = true; removeRecord(r); });   // 바로 지우고, 아래 팝업의 [취소]로 되살릴 수 있어요
-        te.append(eb, db);
+        te.append(eb, cb, db);
       }
       tr.append(te);
       tb.append(tr);
@@ -766,8 +773,10 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
   const sheet = { rows: [], focus: '', scrolled: false, rendering: false };
   const hasContent = (r) => TABLE_COLS.some((k) => k !== 'date' && String(r[k] || '').trim());
   function ensureSheetRows() {
+    // 빈 줄은 기본 5줄, 다 채워 가면 맨 아래에 빈 줄이 1개씩 더 생겨요
     let blank = 0; for (let i = sheet.rows.length - 1; i >= 0 && !hasContent(sheet.rows[i]); i--) blank++;
-    for (; blank < 1; blank++) sheet.rows.push(newRow());   // 빈 줄은 1개만, 적기 시작하면 아래에 새 빈 줄이 생겨요
+    while (sheet.rows.length < 5) { sheet.rows.push(newRow()); blank++; }
+    for (; blank < 1; blank++) sheet.rows.push(newRow());
   }
   // 날짜를 비운 줄은 윗줄 날짜를 따라가요. 맨 윗줄은 하루 보기 중이면 그 날짜, 아니면 오늘.
   function sheetDates() {
@@ -882,11 +891,25 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
     if (!r.type) { miss.push('유형'); bad.push('type'); }
     if (!r.labeler) { miss.push('라벨팀'); bad.push('labeler'); }
     if (!r.action) { miss.push('처리'); bad.push('action'); }
+    if (r.needCol && !String(r.collection).trim()) { miss.push('컬렉션'); bad.push('collection'); }
     if (miss.length) return { state: 'warn', note: `${miss.join('·')} 입력 필요`, bad };
     const col = cleanCell('collection', r.collection);
     if (col && (state.records.some((x) => String(x.collection) === col) || seen.has(col))) return { state: 'err', note: `컬렉션 ${col} 이미 있음`, bad: ['collection'] };
     return null;
   }
+  // [복제] 저장된 기록 한 줄을 새 기록 줄에 그대로 옮겨요. 중복 포카는 컬렉션 번호만 새로 적으면 돼요.
+  function duplicateRecord(src) {
+    const row = newRow(); row.needCol = true;   // 복제한 줄은 컬렉션 번호를 꼭 적어야 저장돼요
+    ['inbound', 'before', 'after', 'product', 'type', 'labeler', 'action', 'memo'].forEach((k) => { row[k] = src[k] || ''; });
+    const firstEmpty = sheet.rows.findIndex((r) => !hasContent(r));
+    if (firstEmpty < 0) sheet.rows.push(row); else sheet.rows.splice(firstEmpty, 0, row);
+    sheet.focus = `${row.key}:collection`;
+    renderRows();
+    const f = document.querySelector(`#rows [data-nk="${row.key}:collection"]`);
+    if (f) { f.scrollIntoView({ block: 'nearest' }); f.focus(); }
+    toast('복제했어요. 컬렉션 번호를 적고 Enter를 누르면 저장돼요.');
+  }
+
   async function saveSheetRows(list) {
     if (!state.db || !state.canWrite) return;
     const dates = sheetDates(); const seen = new Set(); const ok = [];
