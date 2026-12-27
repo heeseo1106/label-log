@@ -272,29 +272,29 @@ tr.newhead td { padding: 14px 8px 6px !important; border-bottom: 0; background: 
 .newhead-in b { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font-size: 13px; font-weight: 700; }
 .newhead-in b::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 .newhead-in .line { flex: 1; height: 1px; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--accent) 40%, transparent) 0 6px, transparent 6px 11px); }
-/* 새 기록 줄: 구글 시트처럼 칸이 이어진 격자 */
-tr.newrow td { background: var(--surface); }
-tr.newrow.warn td { background: color-mix(in srgb, var(--edit) 9%, var(--surface)); }
-tr.newrow.err td { background: color-mix(in srgb, var(--bad) 6%, var(--surface)); }
-tr.newhead + tr.newrow td.nr { border-top: 1px solid var(--line); }
-.tablebox td.nr { padding: 0 !important; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); }
-.tablebox tr.newrow td.nr:first-of-type, .tablebox tr.newrow td.num + td.nr { border-left: 1px solid var(--line); }
-.tablebox td.nr input, .tablebox td.nr select { display: block; width: 100%; min-width: 0; height: 36px; font: inherit; font-size: 13.5px; color: var(--ink); padding: 0 8px; border: 0; border-radius: 0; background: transparent; font-variant-numeric: tabular-nums; }
-.tablebox td.nr select { appearance: none; -webkit-appearance: none; padding-right: 20px; cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='5' viewBox='0 0 9 5'%3E%3Cpath d='M1 1l3.5 3L8 1' fill='none' stroke='%23A3A9B2' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 7px center; }
-.tablebox td.nr select.empty { color: transparent; }
+/* 새 기록 줄: 칸 테두리 없이, 줄 단위로 가볍게 */
+tr.newrow td { background: var(--surface); border-bottom: 1px dashed var(--line) !important; }
+tr.newrow:focus-within td { background: color-mix(in srgb, var(--accent) 5%, var(--surface)); }
+tr.newrow.err td { background: color-mix(in srgb, var(--bad) 5%, var(--surface)); }
+tr.newrow.last td { border-bottom: 0 !important; }
+.tablebox td.nr { padding: 0 2px !important; }
+.tablebox td.nr input, .tablebox td.nr select { display: block; width: 100%; min-width: 0; height: 38px; font: inherit; font-size: 13.5px; color: var(--ink); padding: 0 6px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; font-variant-numeric: tabular-nums; }
+.tablebox td.nr select { appearance: none; -webkit-appearance: none; padding-right: 18px; cursor: pointer; background-repeat: no-repeat; background-position: right 4px center; }
+.tablebox td.nr select:hover, .tablebox td.nr select:focus, tr.newrow:focus-within td.nr select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='5' viewBox='0 0 9 5'%3E%3Cpath d='M1 1l3.5 3L8 1' fill='none' stroke='%23A3A9B2' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.tablebox td.nr select.empty { color: color-mix(in srgb, var(--muted) 75%, transparent) !important; }
 .tablebox td.nr select.empty option { color: var(--ink); }
-.tablebox td.nr input:focus, .tablebox td.nr select:focus { outline: none; box-shadow: inset 0 0 0 2px var(--accent); background-color: color-mix(in srgb, var(--accent) 4%, var(--surface)); }
-.tablebox td.nr input::placeholder { color: var(--muted); opacity: .55; }
-.tablebox td.nr input:not([aria-label$='날짜'])::placeholder { opacity: 0; }
-.tablebox td.nr.sel-type select { min-width: 124px; } .tablebox td.nr.sel-labeler select { min-width: 80px; } .tablebox td.nr.sel-action select { min-width: 64px; }
-.tablebox td.nr input[aria-label$='날짜'] { padding: 0 6px; min-width: 92px; }
-.tablebox td.nr.bad input, .tablebox td.nr.bad select { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--bad) 70%, transparent); }
-.tablebox td.nr-act { white-space: nowrap; padding: 0 0 0 8px !important; border-bottom: 0 !important; background: var(--surface) !important; }
+.tablebox td.nr input:focus, .tablebox td.nr select:focus { outline: none; border-bottom-color: var(--accent); }
+.tablebox td.nr input:hover:not(:focus), .tablebox td.nr select:hover:not(:focus) { border-bottom-color: var(--line); }
+.tablebox td.nr input::placeholder { color: var(--muted); opacity: .6; }
+.tablebox td.nr.sel-type select { min-width: 118px; } .tablebox td.nr.sel-labeler select { min-width: 76px; } .tablebox td.nr.sel-action select { min-width: 58px; }
+.tablebox td.nr input[aria-label$='날짜'] { min-width: 88px; }
+.tablebox td.nr.bad input, .tablebox td.nr.bad select { border-bottom-color: var(--bad); }
+.tablebox td.nr-act { white-space: nowrap; padding: 0 0 0 6px !important; }
 .nr-state { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
 .nr-state.err { color: var(--bad); white-space: normal; }
-.nr-state.warn { color: color-mix(in srgb, var(--edit) 55%, var(--ink)); white-space: normal; }
+.nr-draft { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--muted); cursor: help; }
+.nr-draft::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--muted) 60%, transparent); }
 .nr-x { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 2px 6px; opacity: 0; }
 tr.newrow:hover .nr-x, tr.newrow:focus-within .nr-x { opacity: 1; }
 .nr-x:hover { color: var(--bad); }
@@ -790,21 +790,23 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
     const hin = el('div', 'newhead-in'); hin.append(el('b', null, '새 기록'), el('span', null, '빈 줄에 적고 다음 줄로 넘어가면 자동 저장돼요'), el('span', 'line'));
     htd.append(hin); head.append(htd); tb.append(head);
     // 마지막 빈 줄에 뭔가 적으면 그 아래에 새 빈 줄을 하나 더 만들어요 (한글 입력이 끊기지 않게 칸을 벗어난 뒤에)
+    const firstBlank = sheet.rows.findIndex((x) => !hasContent(x));
     const grow = (r) => setTimeout(() => { if (hasContent(r) && sheet.rows[sheet.rows.length - 1] === r) { sheet.rows.push(newRow()); renderRows(); } }, 0);
     sheet.rows.forEach((r, i) => {
-      const tr = el('tr', 'newrow' + (r.state === 'warn' ? ' warn' : r.state === 'err' ? ' err' : '') + (i === sheet.rows.length - 1 ? ' last' : ''));
+      const tr = el('tr', 'newrow' + (r.state === 'err' ? ' err' : '') + (i === sheet.rows.length - 1 ? ' last' : ''));
+      const showHint = i === firstBlank;   // 칸 이름은 첫 빈 줄에만 흐리게 보여줘요
       if (numbered) tr.append(el('td', 'num no-col', '+'));
       TABLE_COLS.forEach((k, ci) => {
-        const td = el('td', 'nr' + (SELECT_COLS[k] ? ' sel-' + k : '') + (r.bad.includes(k) ? ' bad' : ''));
+        const td = el('td', 'nr' + (SELECT_COLS[k] ? ' sel-' + k : '') + (r.state === 'err' && r.bad.includes(k) ? ' bad' : ''));
         let f;
         if (SELECT_COLS[k]) {
           f = document.createElement('select'); f.replaceChildren(...optionsFor(k, r[k])); f.value = r[k];
-          f.options[0].textContent = COL_NAME[k];          // 비어 있을 땐 칸 이름을 흐리게 보여줘요
+          f.options[0].textContent = showHint || r[k] ? COL_NAME[k] : '';   // 첫 빈 줄에만 칸 이름을 흐리게
           f.classList.toggle('empty', !r[k]);
           f.addEventListener('change', () => { r[k] = f.value; f.classList.toggle('empty', !f.value); grow(r); });
         } else {
           f = document.createElement('input'); f.value = r[k]; f.autocomplete = 'off'; f.size = k === 'product' ? 18 : 6;
-          f.placeholder = k === 'date' ? (dates[i] || '') : COL_NAME[k];
+          f.placeholder = k === 'date' ? ((showHint || hasContent(r)) ? (dates[i] || '') : '') : showHint ? COL_NAME[k] : '';
           if (k === 'collection' || k === 'inbound') f.inputMode = 'numeric';
           f.addEventListener('input', () => { r[k] = f.value; if (k === 'date') refreshSheetDates(tb); });
           f.addEventListener('change', () => grow(r));
@@ -817,7 +819,8 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
         td.append(f); tr.append(td);
       });
       const act = el('td', 'nr-act');
-      if (r.note) act.append(el('div', 'nr-state ' + (r.state || ''), r.note));
+      if (r.state === 'draft') { const dft = el('span', 'nr-draft', '작성 중'); dft.title = r.note; act.append(dft); }
+      else if (r.note) act.append(el('div', 'nr-state ' + (r.state || ''), r.note));
       if (hasContent(r)) {
         const x = el('button', 'nr-x', '✕'); x.type = 'button'; x.title = '이 줄 비우기'; x.setAttribute('aria-label', '이 줄 비우기');
         x.addEventListener('click', () => { sheet.rows = sheet.rows.filter((q) => q !== r); sheet.focus = ''; renderRows(); });
@@ -837,7 +840,8 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
   }
   function refreshSheetDates(tb) {
     const dates = sheetDates();
-    sheet.rows.forEach((r, i) => { const f = tb.querySelector(`[data-nk="${r.key}:date"]`); if (f) f.placeholder = dates[i] || ''; });
+    const fb = sheet.rows.findIndex((x) => !hasContent(x));
+    sheet.rows.forEach((r, i) => { const f = tb.querySelector(`[data-nk="${r.key}:date"]`); if (f) f.placeholder = (i === fb || hasContent(r)) ? (dates[i] || '') : ''; });
   }
   function focusSheet(i, ci) {
     const r = sheet.rows[i]; if (!r) return;
@@ -892,7 +896,7 @@ tr.is-editing td { background: color-mix(in srgb, var(--edit) 14%, transparent);
     if (!r.labeler) { miss.push('라벨팀'); bad.push('labeler'); }
     if (!r.action) { miss.push('처리'); bad.push('action'); }
     if (r.needCol && !String(r.collection).trim()) { miss.push('컬렉션'); bad.push('collection'); }
-    if (miss.length) return { state: 'warn', note: `${miss.join('·')} 입력 필요`, bad };
+    if (miss.length) return { state: 'draft', note: `${miss.join(', ')}을(를) 채우면 저장돼요`, bad: [] };   // 덜 채운 줄은 조용히 기다려요
     const col = cleanCell('collection', r.collection);
     if (col && (state.records.some((x) => String(x.collection) === col) || seen.has(col))) return { state: 'err', note: `컬렉션 ${col} 이미 있음`, bad: ['collection'] };
     return null;
